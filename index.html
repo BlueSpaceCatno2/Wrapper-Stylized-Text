@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WST</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; }
+    header { display: flex; gap: 8px; padding: 8px; border-bottom: 1px solid #ccc; }
+    input, button { padding: 6px 10px; font-size: 14px; }
+    main { display: flex; flex: 1; overflow: hidden; }
+    textarea { width: 50%; height: 100%; border: none; border-right: 1px solid #ccc; padding: 12px; font-family: monospace; font-size: 14px; resize: none; outline: none; }
+    #preview { width: 50%; height: 100%; padding: 12px; overflow-y: auto; }
+    #preview p, #preview h4, #preview h5, #preview .wst-embed { margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <input type="text" id="filename" value="document.wst">
+    <button id="download-wst">Download .wst</button>
+    <button id="download-html">Download .html</button>
+  </header>
+  <main>
+    <textarea id="editor" spellcheck="false"></textarea>
+    <div id="preview"></div>
+  </main>
+
+  <script src="wst.js"></script>
+  <script>
+    const editor = document.getElementById('editor');
+    const preview = document.getElementById('preview');
+    const filenameInput = document.getElementById('filename');
+
+    function update() {
+      WST.render(editor.value, preview);
+    }
+
+    function download(content, name, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    editor.addEventListener('input', update);
+
+    document.getElementById('download-wst').addEventListener('click', () => {
+      const base = (filenameInput.value.trim() || 'document').replace(/\.[^/.]+$/, '');
+      download(editor.value, `${base}.wst`, 'text/plain;charset=utf-8');
+    });
+
+    document.getElementById('download-html').addEventListener('click', () => {
+      const base = (filenameInput.value.trim() || 'document').replace(/\.[^/.]+$/, '');
+      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${base}</title></head><body>${preview.innerHTML}</body></html>`;
+      download(html, `${base}.html`, 'text/html;charset=utf-8');
+    });
+
+    update();
+  </script>
+</body>
+</html>
